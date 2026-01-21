@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>AI Video Trimmer</title>
+<script src="https://unpkg.com/@ffmpeg/ffmpeg@0.12.6/dist/ffmpeg.min.js"></script>
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: #0f172a;
+    color: white;
+    text-align: center;
+    padding: 30px;
+}
+input, button {
+    margin: 10px;
+    padding: 10px;
+}
+video {
+    max-width: 100%;
+    margin-top: 15px;
+}
+</style>
+</head>
+
+<body>
+
+<h2>🎬 AI Video Trimmer</h2>
+
+<input type="file" id="upload" accept="video/*"><br>
+
+<video id="video" controls></video>
+
+<br>
+
+<label>Start (seconds)</label>
+<input type="number" id="start" value="0">
+
+<label>End (seconds)</label>
+<input type="number" id="end" value="5">
+
+<br>
+
+<button onclick="aiSuggest()">🤖 AI Auto Trim</button>
+<button onclick="trimVideo()">✂️ Trim Video</button>
+
+<p id="status"></p>
+
+<script>
+const { createFFmpeg, fetchFile } = FFmpeg;
+const ffmpeg = createFFmpeg({ log: true });
+
+const video = document.getElementById("video");
+const upload = document.getElementById("upload");
+
+upload.onchange = (e) => {
+    const file = e.target.files[0];
+    video.src = URL.createObjectURL(file);
+};
+
+function aiSuggest() {
+    // 🔥 AI LOGIC PLACEHOLDER
+    // Replace with scene detection / silence detection ML
+    document.getElementById("start").value = 1;
+    document.getElementById("end").value = 6;
+    alert("AI suggested trim points!");
+}
+
+async function trimVideo() {
+    const status = document.getElementById("status");
+    const file = upload.files[0];
+    if (!file) return alert("Upload a video first");
+
+    const start = document.getElementById("start").value;
+    const end = document.getElementById("end").value;
+
+    status.innerText = "Loading FFmpeg...";
+    if (!ffmpeg.isLoaded()) await ffmpeg.load();
+
+    ffmpeg.FS("writeFile", "input.mp4", await fetchFile(file));
+
+    status.innerText = "Trimming video...";
+
+    await ffmpeg.run(
+        "-i", "input.mp4",
+        "-ss", start,
+        "-to", end,
+        "-c", "copy",
+        "output.mp4"
+    );
+
+    const data = ffmpeg.FS("readFile", "output.mp4");
+    const url = URL.createObjectURL(new Blob([data.buffer], { type: "video/mp4" }));
+
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "trimmed-video.mp4";
+    a.click();
+
+    status.innerText = "Done ✔️";
+}
+</script>
+
+</body>
+</html>
